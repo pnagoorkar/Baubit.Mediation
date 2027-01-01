@@ -1,5 +1,4 @@
 ﻿using Baubit.Mediation.Internals;
-using FluentResults;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -35,7 +34,7 @@ namespace Baubit.Mediation
         /// </summary>
         /// <param name="loggerFactory">The factory used to create loggers for the pipeline.</param>
         /// <returns>A successful <see cref="Result{T}"/> containing the new builder.</returns>
-        public static Result<PipelineBuilder<T>> CreateNew(ILoggerFactory loggerFactory) => new PipelineBuilder<T>(loggerFactory);
+        public static Result<PipelineBuilder<T>> CreateNew(ILoggerFactory loggerFactory) => Result.Ok(new PipelineBuilder<T>(loggerFactory));
 
         /// <summary>
         /// Registers a middleware <see cref="IPipeline{T}.Segment"/> with this builder.
@@ -49,7 +48,7 @@ namespace Baubit.Mediation
             {
                 segments.Add(segment);
             }
-            return this;
+            return Result.Ok(this);
         }
 
         /// <summary>
@@ -76,7 +75,7 @@ namespace Baubit.Mediation
 
         private Result FailIfDisposed()
         {
-            return Result.FailIf(disposedValue, new Error("Builder has been disposed"));
+            return Result.FailIf(disposedValue, new DefaultError("Builder has been disposed"));
         }
 
         /// <summary>
@@ -155,7 +154,7 @@ namespace Baubit.Mediation
         {
             var buildResult = wrappedBuilder.Bind(pb => pb.Build());
             buildResult.ThrowIfFailed();
-            return buildResult.Value;
+            return buildResult.Unwrap();
         }
     }
 }
