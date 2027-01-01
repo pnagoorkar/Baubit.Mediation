@@ -24,7 +24,7 @@ namespace Baubit.Mediation.Test.PipelineBuilder
             var result = PipelineBuilder<string>.CreateNew(CreateLoggerFactory());
 
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
+            Assert.NotNull(result.Unwrap());
         }
 
         // -----------------------------------------------------------------------
@@ -41,9 +41,9 @@ namespace Baubit.Mediation.Test.PipelineBuilder
             var invoked = false;
             IPipeline<string>.Segment segment = (item, next, ct) => { invoked = true; return Task.FromResult(true); };
 
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
             builder.Use(segment);
-            using var pipeline = builder.Build().Value;
+            using var pipeline = builder.Build().Unwrap();
 
             await pipeline.RunAsync("item");
 
@@ -58,12 +58,12 @@ namespace Baubit.Mediation.Test.PipelineBuilder
         public void Use_NewSegment_ReturnsSuccessfulResultWithSameBuilder()
         {
             IPipeline<string>.Segment segment = (item, next, ct) => Task.FromResult(true);
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
 
             var result = builder.Use(segment);
 
             Assert.True(result.IsSuccess);
-            Assert.Same(builder, result.Value);
+            Assert.Same(builder, result.Unwrap());
         }
 
         // -----------------------------------------------------------------------
@@ -86,10 +86,10 @@ namespace Baubit.Mediation.Test.PipelineBuilder
                 return await next(item, ct);
             };
 
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
             builder.Use(segment); // first registration — added
             builder.Use(segment); // duplicate — must be ignored
-            using var pipeline = builder.Build().Value;
+            using var pipeline = builder.Build().Unwrap();
 
             await pipeline.RunAsync("item");
 
@@ -107,8 +107,8 @@ namespace Baubit.Mediation.Test.PipelineBuilder
         [Fact]
         public async Task Build_NoSegments_ReturnsWorkingPipelineThatReturnsTrue()
         {
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
-            using var pipeline = builder.Build().Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
+            using var pipeline = builder.Build().Unwrap();
 
             var result = await pipeline.RunAsync("item");
 
@@ -122,14 +122,14 @@ namespace Baubit.Mediation.Test.PipelineBuilder
         [Fact]
         public void Build_WithSegments_ReturnsSuccessfulResult()
         {
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
             builder.Use((item, next, ct) => Task.FromResult(true));
 
             var result = builder.Build();
 
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
-            result.Value.Dispose();
+            Assert.NotNull(result.Unwrap());
+            result.Unwrap().Dispose();
         }
 
         // -----------------------------------------------------------------------
@@ -144,7 +144,7 @@ namespace Baubit.Mediation.Test.PipelineBuilder
         [Fact]
         public void Build_OnDisposedBuilder_ReturnsFailedResult()
         {
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
             builder.Dispose();
 
             var result = builder.Build();
@@ -161,14 +161,14 @@ namespace Baubit.Mediation.Test.PipelineBuilder
         [Fact]
         public void Build_CalledTwice_SecondCallReturnsFailedResult()
         {
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
             builder.Use((item, next, ct) => Task.FromResult(true));
 
             var firstResult = builder.Build();   // succeeds and disposes the builder
             var secondResult = builder.Build();  // builder is now disposed → must fail
 
             Assert.True(firstResult.IsSuccess);
-            firstResult.Value.Dispose();
+            firstResult.Unwrap().Dispose();
             Assert.True(secondResult.IsFailed);
         }
 
@@ -183,7 +183,7 @@ namespace Baubit.Mediation.Test.PipelineBuilder
         [Fact]
         public void Dispose_CalledTwice_DoesNotThrow()
         {
-            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<string>.CreateNew(CreateLoggerFactory()).Unwrap();
             builder.Use((item, next, ct) => Task.FromResult(true));
 
             builder.Dispose();

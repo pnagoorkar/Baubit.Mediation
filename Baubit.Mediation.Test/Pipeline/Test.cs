@@ -17,9 +17,9 @@ namespace Baubit.Mediation.Test.Pipeline
         /// </summary>
         private static IPipeline<T> BuildPipeline<T>(Action<PipelineBuilder<T>> configure)
         {
-            var builder = PipelineBuilder<T>.CreateNew(CreateLoggerFactory()).Value;
+            var builder = PipelineBuilder<T>.CreateNew(CreateLoggerFactory()).Unwrap();
             configure(builder);
-            return builder.Build().Value;
+            return builder.Build().Unwrap();
         }
 
         // -----------------------------------------------------------------------
